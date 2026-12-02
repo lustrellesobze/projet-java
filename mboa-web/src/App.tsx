@@ -16,11 +16,12 @@ import EnTete from './components/EnTete'
 import { textesPour, type Langue } from './i18n'
 import { tailleSuivante, tailleValide } from './utils/taille'
 import Assistant from './pages/Assistant'
+import Accueil from './pages/Accueil'
 import Connexion from './pages/Connexion'
 import Echeancier from './pages/Echeancier'
 import Inscription from './pages/Inscription'
 
-type Page = 'assistant' | 'connexion' | 'inscription' | 'echeancier'
+type Page = 'accueil' | 'assistant' | 'connexion' | 'inscription' | 'echeancier'
 
 // Préférences gardées dans le navigateur ; protégé si le stockage est indisponible.
 function lirePreference(cle: string): string | null {
@@ -39,7 +40,9 @@ function ecrirePreference(cle: string, valeur: string) {
 }
 
 export default function App() {
-  const [page, setPage] = useState<Page>('assistant')
+  // Maquette 01 : un visiteur arrive sur la page d'accueil, un usager connecté directement dans l'assistant.
+  const [page, setPage] = useState<Page>(estConnecte() ? 'assistant' : 'accueil')
+  const [questionInitiale, setQuestionInitiale] = useState<string | null>(null)
   const [langue, setLangue] = useState<Langue>(lirePreference('mboa-langue') === 'EN' ? 'EN' : 'FR')
   const [sombre, setSombre] = useState(lirePreference('mboa-theme') === 'sombre')
   const [tailleTexte, setTailleTexte] = useState(tailleValide(lirePreference('mboa-taille')))
@@ -132,9 +135,11 @@ export default function App() {
           deconnecter()
           setRole(null)
           setProfil(null)
-          setPage('assistant')
+          setPage('accueil')
         }}
         onMenu={() => setMenuOuvert(true)}
+        afficherMenu={page === 'assistant'}
+        onAccueil={() => setPage(role ? 'assistant' : 'accueil')}
       />
       {page === 'assistant' && (
         <Assistant
@@ -145,6 +150,17 @@ export default function App() {
           menuOuvert={menuOuvert}
           onFermerMenu={() => setMenuOuvert(false)}
           onEcheancier={() => setPage('echeancier')}
+          questionInitiale={questionInitiale}
+          onQuestionInitialeEnvoyee={() => setQuestionInitiale(null)}
+        />
+      )}
+      {page === 'accueil' && (
+        <Accueil
+          t={t}
+          onDemander={(question) => {
+            setQuestionInitiale(question)
+            setPage('assistant')
+          }}
         />
       )}
       {page === 'echeancier' && <Echeancier t={t} langue={langue} onRetour={() => setPage('assistant')} />}
