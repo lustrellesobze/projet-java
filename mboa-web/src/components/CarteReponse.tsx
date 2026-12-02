@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import type { OutilExecute } from '../api/client'
 import type { Langue, Textes } from '../i18n'
 import { construireDocument, imprimer, nomFichier } from '../utils/exportPdf'
@@ -16,12 +16,39 @@ interface Props {
   outils: OutilExecute[] | null
   /** Montre, dans le panneau « Outils exécutés », les outils de cette réponse. */
   onVoirOutils: (outils: OutilExecute[]) => void
+  /** Réponse enregistrée : null pour un visiteur, qui ne peut pas donner d'avis. */
+  messageId: number | null
+  avis: boolean | null
+  /** Le clic sur 👍 (true) ou 👎 (false) ; le parent enregistre et met à jour l'avis. */
+  onAvis: (utile: boolean) => Promise<void>
 }
 
 /** Réponse de l'assistant : texte, badge de vérification, outils utilisés, actions. */
-export default function CarteReponse({ t, langue, question, texte, outils, onVoirOutils }: Props) {
+export default function CarteReponse({
+  t,
+  langue,
+  question,
+  texte,
+  outils,
+  onVoirOutils,
+  messageId,
+  avis,
+  onAvis,
+}: Props) {
   const verifie = outils ? premierOutilReussi(outils) : null
   const zoneTexte = useRef<HTMLDivElement>(null)
+  const [message, setMessage] = useState<string | null>(null)
+  const peutDonnerAvis = messageId !== null
+
+  async function cliquerAvis(utile: boolean) {
+    setMessage(null)
+    try {
+      await onAvis(utile)
+      setMessage(t.avisMerci)
+    } catch {
+      setMessage(t.avisErreur)
+    }
+  }
 
   /** Fonctionne aussi pour une réponse relue depuis l'historique : seuls les outils sont alors absents. */
   function exporter() {
@@ -76,18 +103,55 @@ export default function CarteReponse({ t, langue, question, texte, outils, onVoi
         >
           <IconeTelecharger /> {t.exporterPdf}
         </button>
-        {outils !== null && (
-          <div className="flex items-center gap-2 text-sm text-texte-doux">
-            {t.aide}
-            <button disabled title={t.bientot} className="cursor-not-allowed rounded-lg border border-bord p-2 opacity-60">
-              <IconePouceHaut />
-            </button>
-            <button disabled title={t.bientot} className="cursor-not-allowed rounded-lg border border-bord p-2 opacity-60">
-              <IconePouceBas />
-            </button>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2 text-sm text-texte-doux">
+          {message ?? t.aide}
+          <BoutonAvis
+            actif={avis === true}
+            libelle={peutDonnerAvis ? t.avisUtile : t.avisConnexion}
+            desactive={!peutDonnerAvis}
+            onClick={() => cliquerAvis(true)}
+          >
+            <IconePouceHaut />
+          </BoutonAvis>
+          <BoutonAvis
+            actif={avis === false}
+            libelle={peutDonnerAvis ? t.avisPasUtile : t.avisConnexion}
+            desactive={!peutDonnerAvis}
+            onClick={() => cliquerAvis(false)}
+          >
+            <IconePouceBas />
+          </BoutonAvis>
+        </div>
       </div>
     </article>
+  )
+}
+
+function BoutonAvis({
+  actif,
+  libelle,
+  desactive,
+  onClick,
+  children,
+}: {
+  actif: boolean
+  libelle: string
+  desactive: boolean
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={desactive}
+      aria-pressed={actif}
+      aria-label={libelle}
+      title={libelle}
+      className={`rounded-lg border p-2 ${
+        actif ? 'border-vert bg-vert text-white' : 'border-bord hover:border-vert hover:text-vert'
+      } disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-bord disabled:hover:text-texte-doux`}
+    >
+      {children}
+    </button>
   )
 }

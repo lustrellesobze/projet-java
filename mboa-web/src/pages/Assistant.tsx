@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  donnerAvis,
   lireConversation,
   listerConversations,
   poserQuestion,
@@ -17,6 +18,7 @@ import type { Langue, Textes } from '../i18n'
 import {
   effacerFil,
   historiquePourIa,
+  avisApresClic,
   lireFil,
   questionAvant,
   remonterEnTete,
@@ -133,7 +135,7 @@ export default function Assistant({
         messages.map((m) =>
           m.role === 'USER'
             ? { type: 'usager', texte: m.contenu }
-            : { type: 'assistant', texte: m.contenu, outils: null },
+            : { type: 'assistant', texte: m.contenu, outils: null, messageId: m.id, avis: m.avis },
         ),
       )
     } catch (err) {
@@ -161,7 +163,10 @@ export default function Assistant({
     try {
       const reponse = await poserQuestion(question, langue, conversationId, historique)
       const outilsReponse = reponse.outils ?? []
-      setElements((e) => [...e, { type: 'assistant', texte: reponse.texte, outils: outilsReponse }])
+      setElements((e) => [
+        ...e,
+        { type: 'assistant', texte: reponse.texte, outils: outilsReponse, messageId: reponse.messageId, avis: null },
+      ])
       setOutils((o) => [...outilsReponse, ...o])
       if (reponse.conversationId !== null && reponse.titre !== null) {
         setConversationId(reponse.conversationId)
@@ -173,6 +178,16 @@ export default function Assistant({
     } finally {
       setEnCours(false)
     }
+  }
+
+  /** 👍 / 👎 : enregistré sur le serveur, puis affiché ; un second clic sur le même pouce retire l'avis. */
+  async function changerAvis(indice: number, utile: boolean) {
+    const element = elements[indice]
+    if (element?.type !== 'assistant' || element.messageId == null) return
+    const resultat = await donnerAvis(element.messageId, avisApresClic(element.avis, utile))
+    setElements((liste) =>
+      liste.map((el, i) => (i === indice && el.type === 'assistant' ? { ...el, avis: resultat.utile } : el)),
+    )
   }
 
   function voirOutils(outilsReponse: OutilExecute[]) {
@@ -228,6 +243,9 @@ export default function Assistant({
                     texte={el.texte}
                     outils={el.outils}
                     onVoirOutils={voirOutils}
+                    messageId={el.messageId ?? null}
+                    avis={el.avis ?? null}
+                    onAvis={(utile) => changerAvis(i, utile)}
                   />
                 ) : (
                   <p key={i} className="self-start rounded-xl bg-rouge-clair px-4 py-3 text-sm text-rouge-texte">

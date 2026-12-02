@@ -49,7 +49,7 @@ public class AssistantController {
             quotaService.consommer("ip:" + requete.getRemoteAddr(), false);
             AssistantService.ReponseIa reponse = assistantService.repondre(demande.question(), demande.langue(),
                     demande.derniersMessages());
-            return new ReponseAssistant(reponse.texte(), null, null, reponse.outils());
+            return new ReponseAssistant(reponse.texte(), null, null, reponse.outils(), null);
         }
 
         Long utilisateurId = Long.valueOf(jeton.getSubject());
@@ -66,8 +66,10 @@ public class AssistantController {
         if (conversation == null) {
             conversation = conversationService.obtenirOuCreer(utilisateurId, null, demande.question());
         }
-        conversationService.enregistrerEchange(conversation, demande.question(), reponse.texte(), demande.langue());
-        return new ReponseAssistant(reponse.texte(), conversation.getId(), conversation.getTitre(), reponse.outils());
+        Long messageId = conversationService.enregistrerEchange(conversation, demande.question(), reponse.texte(),
+                demande.langue());
+        return new ReponseAssistant(reponse.texte(), conversation.getId(), conversation.getTitre(), reponse.outils(),
+                messageId);
     }
 
     /** Les 10 derniers messages enregistrés de la conversation, au format attendu par l'IA. */

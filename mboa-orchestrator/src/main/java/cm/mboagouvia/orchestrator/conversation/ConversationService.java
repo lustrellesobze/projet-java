@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,13 +28,15 @@ public class ConversationService {
 
     private final ConversationRepository conversations;
     private final MessageRepository messages;
+    private final RetourRepository retours;
     private final UtilisateurRepository utilisateurs;
     private final Clock horloge;
 
     public ConversationService(ConversationRepository conversations, MessageRepository messages,
-            UtilisateurRepository utilisateurs, Clock horloge) {
+            RetourRepository retours, UtilisateurRepository utilisateurs, Clock horloge) {
         this.conversations = conversations;
         this.messages = messages;
+        this.retours = retours;
         this.utilisateurs = utilisateurs;
         this.horloge = horloge;
     }
@@ -47,8 +51,12 @@ public class ConversationService {
     @Transactional(readOnly = true)
     public List<MessageAffiche> messages(Long utilisateurId, Long conversationId) {
         Conversation conversation = trouver(utilisateurId, conversationId);
-        return messages.findByConversationIdOrderByHorodatageAscIdAsc(conversation.getId()).stream()
-                .map(MessageAffiche::depuis)
+        List<Message> liste = messages.findByConversationIdOrderByHorodatageAscIdAsc(conversation.getId());
+        // Les avis déjà donnés, pour réafficher le 👍 ou le 👎 choisi.
+        Map<Long, Boolean> avis = retours.findByMessageIdIn(liste.stream().map(Message::getId).toList()).stream()
+                .collect(Collectors.toMap(r -> r.getMessage().getId(), Retour::isUtile));
+        return liste.stream()
+                .map(m -> MessageAffiche.depuis(m, avis.get(m.getId())))
                 .toList();
     }
 
@@ -74,13 +82,15 @@ public class ConversationService {
         return recents;
     }
 
+    /** @return l'identifiant du message de l'assistant, pour que l'usager puisse donner son avis dessus */
     @Transactional
-    public void enregistrerEchange(Conversation conversation, String question, String reponse, Langue langue) {
+    public Long enregistrerEchange(Conversation conversation, String question, String reponse, Langue langue) {
         LocalDateTime maintenant = LocalDateTime.now(horloge);
         messages.save(new Message(conversation, RoleMessage.USER, question, langue, maintenant));
-        messages.save(new Message(conversation, RoleMessage.ASSISTANT, reponse, langue, maintenant));
+        Message message = messages.save(new Message(conversation, RoleMessage.ASSISTANT, reponse, langue, maintenant));
         conversation.toucher(maintenant);
         conversations.save(conversation);
+        return message.getId();
     }
 
     @Transactional
