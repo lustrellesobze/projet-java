@@ -12,7 +12,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import cm.mboagouvia.common.cotisation.LigneSalaire;
 import cm.mboagouvia.common.cotisation.ResultatCotisations;
+import cm.mboagouvia.common.echeance.TypeContribuable;
 import cm.mboagouvia.mcp.service.CotisationService;
+import cm.mboagouvia.mcp.service.EcheanceService;
 import cm.mboagouvia.mcp.service.FicheProcedure;
 import cm.mboagouvia.mcp.service.ProcedureService;
 import cm.mboagouvia.mcp.service.ResultatTva;
@@ -34,6 +36,9 @@ class McpServerApplicationIT {
 
     @Autowired
     private TvaService tvaService;
+
+    @Autowired
+    private EcheanceService echeanceService;
 
     @Test
     void calcule_avec_le_referentiel_de_la_base() {
@@ -64,5 +69,12 @@ class McpServerApplicationIT {
 
         assertThat(resultat.tvaCollectee()).isEqualByComparingTo("192500");
         assertThat(resultat.source()).contains("DGI");
+    }
+
+    /** Vérifie la migration V5 : 7 échéances, dont 3 mensuelles pour les entreprises. */
+    @Test
+    void liste_les_echeances_de_la_base() {
+        assertThat(echeanceService.prochaines(TypeContribuable.TOUS, false)).hasSize(7);
+        assertThat(echeanceService.prochaines(TypeContribuable.PARTICULIER, false)).hasSize(1);
     }
 }

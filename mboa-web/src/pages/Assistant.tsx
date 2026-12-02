@@ -35,6 +35,7 @@ interface Props {
   statut: Statut | null | 'chargement'
   menuOuvert: boolean
   onFermerMenu: () => void
+  onEcheancier: () => void
 }
 
 /**
@@ -42,7 +43,7 @@ interface Props {
  * Chaque nouvelle question s'ajoute sous les précédentes : seul « + Nouvelle conversation » vide l'écran.
  * Le fil est gardé pendant la session du navigateur : actualiser la page ne l'efface pas.
  */
-export default function Assistant({ t, langue, connecte, statut, menuOuvert, onFermerMenu }: Props) {
+export default function Assistant({ t, langue, connecte, statut, menuOuvert, onFermerMenu, onEcheancier }: Props) {
   const [filInitial] = useState(lireFil)
   const [conversations, setConversations] = useState<ResumeConversation[]>([])
   const [conversationId, setConversationId] = useState<number | null>(filInitial.conversationId)
@@ -162,6 +163,10 @@ export default function Assistant({ t, langue, connecte, statut, menuOuvert, onF
         onNouvelle={nouvelleConversation}
         onOuvrir={ouvrir}
         onSupprimer={supprimer}
+        onEcheancier={() => {
+          onFermerMenu()
+          onEcheancier()
+        }}
       />
 
       <main className="flex min-w-0 flex-1 flex-col">

@@ -210,6 +210,25 @@ export function supprimerConversation(id: number): Promise<void> {
   return appeler<void>('DELETE', `/api/conversations/${id}`)
 }
 
+/** Public d'une échéance ; « TOUS » pour tout afficher. */
+export type PublicEcheance = 'TOUS' | 'PARTICULIER' | 'ENTREPRISE' | 'ENTREPRISE_REEL' | 'ENTREPRISE_SIMPLIFIE'
+
+export interface EcheanceAVenir {
+  libelle: string
+  /** Date au format AAAA-MM-JJ. */
+  date: string
+  joursRestants: number
+  periodicite: 'MENSUELLE' | 'TRIMESTRIELLE' | 'ANNUELLE'
+  concerne: PublicEcheance
+  source: string
+  urlSource: string | null
+}
+
+/** CU-09 : prochaines échéances, triées de la plus proche à la plus lointaine. */
+export function lireEcheances(pour: PublicEcheance, langue: Langue): Promise<EcheanceAVenir[]> {
+  return appeler<EcheanceAVenir[]>('GET', `/api/echeances?pour=${pour}&langue=${langue}`)
+}
+
 export function lireStatut(): Promise<Statut> {
   return appeler<Statut>('GET', '/api/statut')
 }
