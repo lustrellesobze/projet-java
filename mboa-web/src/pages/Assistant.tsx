@@ -36,6 +36,7 @@ interface Props {
   menuOuvert: boolean
   onFermerMenu: () => void
   onEcheancier: () => void
+  onMonEntreprise: () => void
   /** Question posée depuis la page d'accueil : envoyée dès l'ouverture, dans une nouvelle conversation. */
   questionInitiale?: string | null
   onQuestionInitialeEnvoyee?: () => void
@@ -54,6 +55,7 @@ export default function Assistant({
   menuOuvert,
   onFermerMenu,
   onEcheancier,
+  onMonEntreprise,
   questionInitiale,
   onQuestionInitialeEnvoyee,
 }: Props) {
@@ -193,6 +195,10 @@ export default function Assistant({
         onEcheancier={() => {
           onFermerMenu()
           onEcheancier()
+        }}
+        onMonEntreprise={() => {
+          onFermerMenu()
+          onMonEntreprise()
         }}
       />
 

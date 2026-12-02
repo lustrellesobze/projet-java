@@ -20,8 +20,9 @@ import Accueil from './pages/Accueil'
 import Connexion from './pages/Connexion'
 import Echeancier from './pages/Echeancier'
 import Inscription from './pages/Inscription'
+import MonEntreprise from './pages/MonEntreprise'
 
-type Page = 'accueil' | 'assistant' | 'connexion' | 'inscription' | 'echeancier'
+type Page = 'accueil' | 'assistant' | 'connexion' | 'inscription' | 'echeancier' | 'entreprise'
 
 // Préférences gardées dans le navigateur ; protégé si le stockage est indisponible.
 function lirePreference(cle: string): string | null {
@@ -150,6 +151,7 @@ export default function App() {
           menuOuvert={menuOuvert}
           onFermerMenu={() => setMenuOuvert(false)}
           onEcheancier={() => setPage('echeancier')}
+          onMonEntreprise={() => setPage('entreprise')}
           questionInitiale={questionInitiale}
           onQuestionInitialeEnvoyee={() => setQuestionInitiale(null)}
         />
@@ -164,6 +166,19 @@ export default function App() {
         />
       )}
       {page === 'echeancier' && <Echeancier t={t} langue={langue} onRetour={() => setPage('assistant')} />}
+      {page === 'entreprise' && (
+        <MonEntreprise
+          t={t}
+          langue={langue}
+          role={role}
+          onRetour={() => setPage('assistant')}
+          onConnexion={() => setPage('connexion')}
+          onDemander={(question) => {
+            setQuestionInitiale(question)
+            setPage('assistant')
+          }}
+        />
+      )}
       {page === 'connexion' && (
         <Connexion
           t={t}

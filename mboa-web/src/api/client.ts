@@ -96,7 +96,7 @@ export function deconnecter(): void {
   sessionStorage.removeItem('mboa-profil')
 }
 
-async function appeler<T>(methode: 'GET' | 'POST' | 'PATCH' | 'DELETE', chemin: string, corps?: unknown): Promise<T> {
+async function appeler<T>(methode: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', chemin: string, corps?: unknown): Promise<T> {
   const entetes: Record<string, string> = {}
   if (corps !== undefined) entetes['Content-Type'] = 'application/json'
   if (jeton) entetes.Authorization = `Bearer ${jeton}`
@@ -231,4 +231,73 @@ export function lireEcheances(pour: PublicEcheance, langue: Langue): Promise<Ech
 
 export function lireStatut(): Promise<Statut> {
   return appeler<Statut>('GET', '/api/statut')
+}
+
+// ---------- Mon entreprise (CU-18, CU-19 : comptes entreprise seulement) ----------
+
+export type RegimeFiscal = 'REEL' | 'SIMPLIFIE' | 'LIBERATOIRE'
+
+export interface InfosEntreprise {
+  id: number
+  raisonSociale: string
+  niu: string
+  regimeFiscal: RegimeFiscal
+  ville: string | null
+}
+
+export interface DemandeEntreprise {
+  raisonSociale: string
+  niu: string
+  regimeFiscal: RegimeFiscal
+  ville: string
+}
+
+export interface Employe {
+  id: number
+  nom: string
+  salaireBrutMensuel: number
+  /** AAAA-MM-JJ ; facultative. */
+  dateEmbauche: string | null
+  actif: boolean
+}
+
+export interface DemandeEmploye {
+  nom: string
+  salaireBrutMensuel: number
+  dateEmbauche: string | null
+  actif?: boolean
+}
+
+export interface ResultatImport {
+  importes: number
+  rejetees: { numero: number; raison: string }[]
+}
+
+/** null tant que l'entreprise n'a pas été renseignée (réponse 204). */
+export async function lireEntreprise(): Promise<InfosEntreprise | null> {
+  return (await appeler<InfosEntreprise | undefined>('GET', '/api/entreprise')) ?? null
+}
+
+export function enregistrerEntreprise(demande: DemandeEntreprise): Promise<InfosEntreprise> {
+  return appeler('PUT', '/api/entreprise', demande)
+}
+
+export function listerEmployes(): Promise<Employe[]> {
+  return appeler('GET', '/api/entreprise/employes')
+}
+
+export function ajouterEmploye(demande: DemandeEmploye): Promise<Employe> {
+  return appeler('POST', '/api/entreprise/employes', demande)
+}
+
+export function modifierEmploye(id: number, demande: DemandeEmploye): Promise<Employe> {
+  return appeler('PUT', `/api/entreprise/employes/${id}`, demande)
+}
+
+export function supprimerEmploye(id: number): Promise<void> {
+  return appeler('DELETE', `/api/entreprise/employes/${id}`)
+}
+
+export function importerEmployes(contenu: string): Promise<ResultatImport> {
+  return appeler('POST', '/api/entreprise/employes/import', { contenu })
 }
