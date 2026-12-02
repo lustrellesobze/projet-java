@@ -4,8 +4,9 @@ import EnTete from './components/EnTete'
 import { textesPour, type Langue } from './i18n'
 import Assistant from './pages/Assistant'
 import Connexion from './pages/Connexion'
+import Inscription from './pages/Inscription'
 
-type Page = 'assistant' | 'connexion'
+type Page = 'assistant' | 'connexion' | 'inscription'
 
 // Préférences gardées dans le navigateur ; protégé si le stockage est indisponible.
 function lirePreference(cle: string): string | null {
@@ -53,6 +54,12 @@ export default function App() {
     return () => clearInterval(minuteur)
   }, [])
 
+  // Après une connexion ou une inscription réussie, on revient à l'assistant.
+  function entrer(r: Role) {
+    setRole(r)
+    setPage('assistant')
+  }
+
   return (
     <div className="flex h-full flex-col">
       <EnTete
@@ -71,7 +78,7 @@ export default function App() {
         }}
         onMenu={() => setMenuOuvert(true)}
       />
-      {page === 'assistant' ? (
+      {page === 'assistant' && (
         <Assistant
           t={t}
           langue={langue}
@@ -80,14 +87,12 @@ export default function App() {
           menuOuvert={menuOuvert}
           onFermerMenu={() => setMenuOuvert(false)}
         />
-      ) : (
-        <Connexion
-          t={t}
-          onConnecte={(r) => {
-            setRole(r)
-            setPage('assistant')
-          }}
-        />
+      )}
+      {page === 'connexion' && (
+        <Connexion t={t} onConnecte={entrer} onAllerInscription={() => setPage('inscription')} />
+      )}
+      {page === 'inscription' && (
+        <Inscription t={t} langue={langue} onInscrit={entrer} onAllerConnexion={() => setPage('connexion')} />
       )}
     </div>
   )

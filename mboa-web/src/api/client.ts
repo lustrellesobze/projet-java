@@ -1,9 +1,11 @@
 // Client de l'API REST de l'orchestrateur. Le jeton JWT est gardé pour la session du navigateur.
 import type { Langue } from '../i18n'
+import { ErreurApi } from './erreurs'
 
 const BASE = import.meta.env.VITE_API_URL ?? ''
 
 export type { Langue }
+export { ErreurApi }
 export type Role = 'CITOYEN' | 'REPRESENTANT' | 'ADMIN'
 
 export interface ReponseConnexion {
@@ -83,19 +85,39 @@ async function appeler<T>(methode: 'GET' | 'POST' | 'DELETE', chemin: string, co
   })
   if (!reponse.ok) {
     const probleme = await reponse.json().catch(() => null)
-    throw new Error(probleme?.detail ?? `Erreur ${reponse.status}`)
+    throw new ErreurApi(reponse.status, probleme?.detail ?? `Erreur ${reponse.status}`)
   }
   if (reponse.status === 204) return undefined as T
   return reponse.json() as Promise<T>
 }
 
-export async function connecter(email: string, motDePasse: string): Promise<ReponseConnexion> {
-  const resultat = await appeler<ReponseConnexion>('POST', '/api/auth/connexion', { email, motDePasse })
+/** Garde le jeton et le rôle pour la durée de l'onglet (effacés à sa fermeture). */
+function ouvrirSession(resultat: ReponseConnexion): ReponseConnexion {
   jeton = resultat.jeton
   role = resultat.role
   sessionStorage.setItem('mboa-jeton', resultat.jeton)
   sessionStorage.setItem('mboa-role', resultat.role)
   return resultat
+}
+
+export async function connecter(email: string, motDePasse: string): Promise<ReponseConnexion> {
+  return ouvrirSession(await appeler<ReponseConnexion>('POST', '/api/auth/connexion', { email, motDePasse }))
+}
+
+export type TypeCompte = 'CITOYEN' | 'ENTREPRISE'
+
+export interface DemandeInscription {
+  typeCompte: TypeCompte
+  nom: string
+  email: string
+  motDePasse: string
+  langue: Langue
+  consentement: boolean
+}
+
+/** CU-01 : crée le compte ; le serveur renvoie directement un jeton, l'usager est donc connecté. */
+export async function inscrire(demande: DemandeInscription): Promise<ReponseConnexion> {
+  return ouvrirSession(await appeler<ReponseConnexion>('POST', '/api/auth/inscription', demande))
 }
 
 /**
