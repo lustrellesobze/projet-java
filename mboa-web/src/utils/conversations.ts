@@ -3,7 +3,14 @@ import type { MessagePrecedent, OutilExecute, ResumeConversation } from '../api/
 /** Un élément du fil affiché à l'écran. */
 export type ElementFil =
   | { type: 'usager'; texte: string }
-  | { type: 'assistant'; texte: string; outils: OutilExecute[] | null }
+  | {
+      type: 'assistant'
+      texte: string
+      outils: OutilExecute[] | null
+      /** Absent ou null : réponse non enregistrée (visiteur), pas d'avis possible. */
+      messageId?: number | null
+      avis?: boolean | null
+    }
   | { type: 'erreur'; texte: string }
 
 /** Nombre de messages précédents envoyés à l'IA (même valeur que côté serveur). */
@@ -75,4 +82,9 @@ export function questionAvant(elements: ElementFil[], indice: number): string | 
     if (el.type === 'assistant') return null
   }
   return null
+}
+
+/** Le nouvel avis après un clic : cliquer à nouveau sur le même pouce retire l'avis. */
+export function avisApresClic(actuel: boolean | null | undefined, clique: boolean): boolean | null {
+  return actuel === clique ? null : clique
 }

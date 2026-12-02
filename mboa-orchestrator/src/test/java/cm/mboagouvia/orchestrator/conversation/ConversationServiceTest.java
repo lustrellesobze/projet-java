@@ -34,6 +34,9 @@ class ConversationServiceTest {
     private MessageRepository messages;
 
     @Mock
+    private RetourRepository retours;
+
+    @Mock
     private UtilisateurRepository utilisateurs;
 
     private ConversationService service;
@@ -43,7 +46,7 @@ class ConversationServiceTest {
     @BeforeEach
     void preparer() {
         Clock horloge = Clock.fixed(Instant.parse("2026-11-12T15:00:00Z"), ZoneId.of("Africa/Douala"));
-        service = new ConversationService(conversations, messages, utilisateurs, horloge);
+        service = new ConversationService(conversations, messages, retours, utilisateurs, horloge);
     }
 
     @Test

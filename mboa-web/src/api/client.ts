@@ -40,6 +40,8 @@ export interface ReponseAssistant {
   conversationId: number | null
   titre: string | null
   outils: OutilExecute[]
+  /** Réponse enregistrée, sur laquelle l'usager connecté peut donner son avis ; null pour un visiteur. */
+  messageId: number | null
 }
 
 export interface ResumeConversation {
@@ -49,9 +51,12 @@ export interface ResumeConversation {
 }
 
 export interface MessageAffiche {
+  id: number
   role: 'USER' | 'ASSISTANT'
   contenu: string
   horodatage: string
+  /** true : 👍, false : 👎, null : pas d'avis. */
+  avis: boolean | null
 }
 
 /** Message déjà affiché, renvoyé au serveur par un visiteur pour que l'IA garde le fil. */
@@ -208,6 +213,11 @@ export function lireConversation(id: number): Promise<MessageAffiche[]> {
 
 export function supprimerConversation(id: number): Promise<void> {
   return appeler<void>('DELETE', `/api/conversations/${id}`)
+}
+
+/** « Cette réponse vous a aidé ? » : true (👍), false (👎) ou null pour retirer son avis. */
+export function donnerAvis(messageId: number, utile: boolean | null): Promise<{ utile: boolean | null }> {
+  return appeler('PUT', `/api/conversations/messages/${messageId}/avis`, { utile })
 }
 
 /** Public d'une échéance ; « TOUS » pour tout afficher. */

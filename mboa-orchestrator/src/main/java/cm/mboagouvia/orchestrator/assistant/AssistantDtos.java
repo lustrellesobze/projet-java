@@ -49,7 +49,9 @@ public final class AssistantDtos {
     /**
      * conversationId et titre sont vides pour un visiteur.
      * outils = les outils MCP appelés pour cette réponse (panneau « Outils exécutés »).
+     * messageId = la réponse enregistrée, sur laquelle l'usager peut donner son avis (vide pour un visiteur).
      */
-    public record ReponseAssistant(String texte, Long conversationId, String titre, List<OutilExecute> outils) {
+    public record ReponseAssistant(String texte, Long conversationId, String titre, List<OutilExecute> outils,
+            Long messageId) {
     }
 }

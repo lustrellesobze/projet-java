@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { historiquePourIa, questionAvant, remonterEnTete, type ElementFil } from './conversations'
+import { avisApresClic, historiquePourIa, questionAvant, remonterEnTete, type ElementFil } from './conversations'
 
 const a = { id: 1, titre: 'Passeport', dateMaj: '2026-11-10T10:00:00' }
 const b = { id: 2, titre: 'CNPS octobre', dateMaj: '2026-11-11T10:00:00' }
@@ -50,5 +50,14 @@ describe('questionAvant', () => {
     expect(questionAvant(fil, 1)).toBe('Première')
     expect(questionAvant(fil, 4)).toBe('Seconde')
     expect(questionAvant(fil, 0)).toBeNull()
+  })
+})
+
+describe('avisApresClic', () => {
+  it('donne, change puis retire un avis', () => {
+    expect(avisApresClic(null, true)).toBe(true)
+    expect(avisApresClic(true, false)).toBe(false)
+    expect(avisApresClic(false, false)).toBeNull()
+    expect(avisApresClic(undefined, false)).toBe(false)
   })
 })
