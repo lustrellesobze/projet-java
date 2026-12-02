@@ -14,6 +14,16 @@ export interface ReponseConnexion {
   langue: Langue
   theme: 'CLAIR' | 'SOMBRE'
   tailleTexte: number
+  /** Nom affiché dans l'en-tête. */
+  nom: string
+  /** Photo de profil Google ; absente pour une connexion par mot de passe. */
+  photo: string | null
+}
+
+/** Ce que l'en-tête affiche pour l'usager connecté. */
+export interface Profil {
+  nom: string
+  photo: string | null
 }
 
 /** Un appel d'outil MCP fait pour produire une réponse. */
@@ -53,6 +63,8 @@ export interface MessagePrecedent {
 export interface Statut {
   serveurMcp: boolean
   nombreOutils: number
+  /** Identifiant client Google (public) ; absent si la connexion Google n'est pas configurée. */
+  googleClientId?: string | null
 }
 
 let jeton: string | null = sessionStorage.getItem('mboa-jeton')
@@ -66,11 +78,22 @@ export function roleConnecte(): Role | null {
   return role
 }
 
+/** Nom et photo de l'usager connecté, gardés pour la durée de l'onglet. */
+export function lireProfil(): Profil | null {
+  try {
+    const brut = sessionStorage.getItem('mboa-profil')
+    return brut ? (JSON.parse(brut) as Profil) : null
+  } catch {
+    return null
+  }
+}
+
 export function deconnecter(): void {
   jeton = null
   role = null
   sessionStorage.removeItem('mboa-jeton')
   sessionStorage.removeItem('mboa-role')
+  sessionStorage.removeItem('mboa-profil')
 }
 
 async function appeler<T>(methode: 'GET' | 'POST' | 'DELETE', chemin: string, corps?: unknown): Promise<T> {
@@ -97,6 +120,7 @@ function ouvrirSession(resultat: ReponseConnexion): ReponseConnexion {
   role = resultat.role
   sessionStorage.setItem('mboa-jeton', resultat.jeton)
   sessionStorage.setItem('mboa-role', resultat.role)
+  sessionStorage.setItem('mboa-profil', JSON.stringify({ nom: resultat.nom, photo: resultat.photo }))
   return resultat
 }
 
@@ -113,6 +137,20 @@ export interface DemandeInscription {
   motDePasse: string
   langue: Langue
   consentement: boolean
+}
+
+/**
+ * Connexion avec Google : le jeton d'identité fourni par le bouton Google est vérifié par le serveur.
+ * Sans type de compte, c'est une connexion (le compte doit exister) ; avec le type et le consentement,
+ * le compte est créé s'il n'existe pas encore.
+ */
+export async function connecterAvecGoogle(
+  jetonGoogle: string,
+  inscription?: { typeCompte: TypeCompte; langue: Langue; consentement: boolean },
+): Promise<ReponseConnexion> {
+  return ouvrirSession(
+    await appeler<ReponseConnexion>('POST', '/api/auth/google', { jeton: jetonGoogle, ...inscription }),
+  )
 }
 
 /** CU-01 : crée le compte ; le serveur renvoie directement un jeton, l'usager est donc connecté. */

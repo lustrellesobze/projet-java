@@ -1,4 +1,4 @@
-import type { Role, Statut } from '../api/client'
+import type { Profil, Role, Statut } from '../api/client'
 import type { Langue, Textes } from '../i18n'
 import { IconeBulle, IconeLune, IconeMenu, IconeSoleil } from './Icones'
 
@@ -10,6 +10,8 @@ interface Props {
   onTheme: () => void
   statut: Statut | null | 'chargement'
   role: Role | null
+  /** Nom et photo (Google) de l'usager connecté. */
+  profil: Profil | null
   onConnexion: () => void
   onDeconnexion: () => void
   onMenu: () => void
@@ -72,11 +74,21 @@ export default function EnTete(p: Props) {
 
         {p.role ? (
           <div className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-vert-clair text-sm font-semibold text-vert">
-              {p.role === 'REPRESENTANT' ? 'RE' : p.role === 'ADMIN' ? 'AD' : 'CI'}
-            </span>
+            {p.profil?.photo ? (
+              <img
+                src={p.profil.photo}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="h-9 w-9 rounded-full object-cover"
+              />
+            ) : (
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-vert-clair text-sm font-semibold text-vert">
+                {p.profil?.nom ? initiales(p.profil.nom) : p.role === 'REPRESENTANT' ? 'RE' : p.role === 'ADMIN' ? 'AD' : 'CI'}
+              </span>
+            )}
             <div className="hidden leading-tight lg:block">
-              <p className="text-sm font-medium">{p.t.compte[p.role]}</p>
+              <p className="max-w-40 truncate text-sm font-medium">{p.profil?.nom ?? p.t.compte[p.role]}</p>
+              {p.profil?.nom && <p className="text-xs text-texte-doux">{p.t.compte[p.role]}</p>}
               <button onClick={p.onDeconnexion} className="text-xs text-texte-doux hover:text-vert">
                 {p.t.seDeconnecter}
               </button>
@@ -93,4 +105,14 @@ export default function EnTete(p: Props) {
       </div>
     </header>
   )
+}
+
+/** « Awa Ngono » donne « AN » ; « Awa » donne « A ». */
+function initiales(nom: string): string {
+  return nom
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((mot) => mot[0].toUpperCase())
+    .join('')
 }

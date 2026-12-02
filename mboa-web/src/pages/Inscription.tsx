@@ -1,21 +1,29 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { inscrire, type Role, type TypeCompte } from '../api/client'
+import { connecterAvecGoogle, inscrire, type Role, type TypeCompte } from '../api/client'
+import BoutonGoogle from '../components/BoutonGoogle'
 import ChampMotDePasse from '../components/ChampMotDePasse'
-import { IconeBatiment, IconeIdentite } from '../components/Icones'
+import ChoixTypeCompte from '../components/ChoixTypeCompte'
+import Separateur from '../components/Separateur'
 import type { Langue, Textes } from '../i18n'
-import { messageErreurServeur, verifierInscription, type ChampsInscription } from '../utils/formulaires'
+import { messageErreurGoogle, messageErreurServeur, verifierInscription, type ChampsInscription } from '../utils/formulaires'
 
 interface Props {
   t: Textes
   langue: Langue
+  sombre: boolean
+  /** Identifiant client Google ; sans lui, le bouton Google n'est pas affiché. */
+  googleClientId: string | null
   onInscrit: (role: Role) => void
   onAllerConnexion: () => void
 }
 
 const STYLE_CHAMP = 'rounded-lg border bg-surface px-3 py-2 outline-none focus:border-vert'
 
-/** CU-01 : créer un compte citoyen ou entreprise. L'usager est connecté dès la création. */
-export default function Inscription({ t, langue, onInscrit, onAllerConnexion }: Props) {
+/**
+ * CU-01 : créer un compte citoyen ou entreprise, avec un mot de passe ou avec Google.
+ * L'usager est connecté dès la création.
+ */
+export default function Inscription({ t, langue, sombre, googleClientId, onInscrit, onAllerConnexion }: Props) {
   const [typeCompte, setTypeCompte] = useState<TypeCompte>('CITOYEN')
   const [champs, setChamps] = useState<ChampsInscription>({
     nom: '',
@@ -60,6 +68,25 @@ export default function Inscription({ t, langue, onInscrit, onAllerConnexion }: 
     }
   }
 
+  // Avec Google, le nom et l'e-mail viennent du compte Google ; seuls le type et le consentement sont demandés.
+  async function avecGoogle(jetonGoogle: string) {
+    setErreurServeur(null)
+    if (!champs.consentement) {
+      setTentative(true)
+      setErreurServeur(t.erreurs.consentementAvantGoogle)
+      return
+    }
+    setEnvoi(true)
+    try {
+      const reponse = await connecterAvecGoogle(jetonGoogle, { typeCompte, langue, consentement: true })
+      onInscrit(reponse.role)
+    } catch (err) {
+      setErreurServeur(messageErreurGoogle(err, t))
+    } finally {
+      setEnvoi(false)
+    }
+  }
+
   return (
     <section className="flex flex-1 items-start justify-center overflow-y-auto px-4 py-10">
       <form
@@ -72,25 +99,7 @@ export default function Inscription({ t, langue, onInscrit, onAllerConnexion }: 
           <p className="mt-1 text-sm text-texte-doux">{t.inscriptionSousTitre}</p>
         </div>
 
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm">{t.typeCompte}</legend>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <ChoixType
-              actif={typeCompte === 'CITOYEN'}
-              onChoisir={() => setTypeCompte('CITOYEN')}
-              icone={<IconeIdentite />}
-              titre={t.typeCitoyen}
-              aide={t.typeCitoyenAide}
-            />
-            <ChoixType
-              actif={typeCompte === 'ENTREPRISE'}
-              onChoisir={() => setTypeCompte('ENTREPRISE')}
-              icone={<IconeBatiment />}
-              titre={t.typeEntreprise}
-              aide={t.typeEntrepriseAide}
-            />
-          </div>
-        </fieldset>
+        <ChoixTypeCompte t={t} valeur={typeCompte} onChange={setTypeCompte} />
 
         <Champ label={typeCompte === 'ENTREPRISE' ? t.nomEntreprise : t.nomComplet} erreur={erreurs.nom && t.erreursChamps[erreurs.nom]}>
           <input
@@ -169,6 +178,21 @@ export default function Inscription({ t, langue, onInscrit, onAllerConnexion }: 
           {envoi ? t.envoiEnCours : t.creerCompte}
         </button>
 
+        {googleClientId && (
+          <>
+            <Separateur texte={t.ou} />
+            <p className="-mt-1 text-center text-xs text-texte-doux">{t.aideGoogleInscription}</p>
+            <BoutonGoogle
+              clientId={googleClientId}
+              langue={langue}
+              sombre={sombre}
+              texte="signup_with"
+              onJeton={avecGoogle}
+              onIndisponible={() => setErreurServeur(t.erreurs.googleIndisponible)}
+            />
+          </>
+        )}
+
         <p className="text-center text-sm text-texte-doux">
           {t.dejaCompte}{' '}
           <button type="button" onClick={onAllerConnexion} className="font-semibold text-vert hover:underline">
@@ -191,24 +215,5 @@ function Champ({ label, aide, erreur, children }: { label: string; aide?: string
         aide && <span className="text-xs text-texte-doux">{aide}</span>
       )}
     </label>
-  )
-}
-
-function ChoixType(props: { actif: boolean; onChoisir: () => void; icone: ReactNode; titre: string; aide: string }) {
-  return (
-    <button
-      type="button"
-      onClick={props.onChoisir}
-      aria-pressed={props.actif}
-      className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-colors ${
-        props.actif ? 'border-vert bg-vert-clair ring-1 ring-vert' : 'border-bord bg-surface hover:border-vert/50'
-      }`}
-    >
-      <span className="mt-0.5 text-vert">{props.icone}</span>
-      <span>
-        <span className="block font-semibold">{props.titre}</span>
-        <span className="block text-xs text-texte-doux">{props.aide}</span>
-      </span>
-    </button>
   )
 }

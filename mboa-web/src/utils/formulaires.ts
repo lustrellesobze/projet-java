@@ -32,6 +32,16 @@ export function verifierInscription(champs: ChampsInscription): Partial<Record<k
 }
 
 /**
+ * Message après un échec de connexion avec Google. Un 401 ne veut pas dire « mauvais mot de passe » ici :
+ * c'est le jeton Google qui a été refusé par le serveur.
+ */
+export function messageErreurGoogle(erreur: unknown, t: Textes): string {
+  if (erreur instanceof ErreurApi && erreur.statut === 401) return t.erreurs.googleRefuse
+  if (erreur instanceof ErreurApi && erreur.statut === 503) return t.erreurs.googleIndisponible
+  return messageErreurServeur(erreur, t)
+}
+
+/**
  * Message à afficher après un échec d'appel au serveur, dans la langue de l'interface.
  * Les codes connus ont un texte traduit ; sinon on garde le message du serveur.
  */

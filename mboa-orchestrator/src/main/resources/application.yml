@@ -36,6 +36,8 @@ mboa:
   quota-visiteur: 10
   quota-inscrit: 100
   origines-autorisees: ${CORS_ORIGINS:http://localhost:5173}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}   # vide : la connexion Google est désactivée
 
 management:
   endpoints:

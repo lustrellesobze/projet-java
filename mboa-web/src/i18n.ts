@@ -79,6 +79,13 @@ const textes = {
     consentement:
       'J’accepte que mes données soient traitées pour fournir le service, conformément à la loi n° 2024/017 sur la protection des données personnelles.',
     envoiEnCours: 'Envoi…',
+    ou: 'ou',
+    ouAvecEmail: 'ou avec votre e-mail',
+    finaliserTitre: 'Bienvenue sur Mboa Gouvia',
+    finaliserSousTitre: 'Votre compte va être créé avec les informations de votre compte Google.',
+    finaliserBouton: 'Créer mon compte et continuer',
+    annuler: 'Annuler',
+    aideGoogleInscription: 'Choisissez le type de compte et cochez le consentement, puis continuez avec Google.',
     erreursChamps: {
       nomVide: 'Indiquez votre nom.',
       emailInvalide: 'Adresse e-mail invalide.',
@@ -92,6 +99,10 @@ const textes = {
       compteVerrouille: 'Compte temporairement verrouillé après plusieurs échecs. Réessayez dans quelques minutes.',
       tropDeDemandes: 'Trop de demandes. Réessayez plus tard.',
       serveurIndisponible: 'Le serveur ne répond pas. Vérifiez votre connexion et réessayez.',
+      compteGoogleInconnu: 'Aucun compte n’est associé à cette adresse Google.',
+      googleRefuse: 'Google a bien répondu, mais le serveur n’a pas pu vérifier la connexion. Réessayez dans un instant.',
+      googleIndisponible: 'La connexion avec Google est indisponible pour le moment. Utilisez votre e-mail et votre mot de passe.',
+      consentementAvantGoogle: 'Cochez d’abord la case de consentement, puis cliquez à nouveau sur le bouton Google.',
     },
   },
   EN: {
@@ -169,6 +180,13 @@ const textes = {
     consentement:
       'I agree that my data may be processed to provide the service, in accordance with Law No. 2024/017 on personal data protection.',
     envoiEnCours: 'Sending…',
+    ou: 'or',
+    ouAvecEmail: 'or with your email',
+    finaliserTitre: 'Welcome to Mboa Gouvia',
+    finaliserSousTitre: 'Your account will be created with the information from your Google account.',
+    finaliserBouton: 'Create my account and continue',
+    annuler: 'Cancel',
+    aideGoogleInscription: 'Choose the account type and tick the consent box, then continue with Google.',
     erreursChamps: {
       nomVide: 'Enter your name.',
       emailInvalide: 'Invalid email address.',
@@ -182,6 +200,10 @@ const textes = {
       compteVerrouille: 'Account temporarily locked after several failed attempts. Try again in a few minutes.',
       tropDeDemandes: 'Too many requests. Try again later.',
       serveurIndisponible: 'The server is not responding. Check your connection and try again.',
+      compteGoogleInconnu: 'No account is linked to this Google address.',
+      googleRefuse: 'Google answered, but the server could not verify the sign-in. Please try again in a moment.',
+      googleIndisponible: 'Google sign-in is unavailable right now. Use your email and password.',
+      consentementAvantGoogle: 'First tick the consent box, then click the Google button again.',
     },
   },
 }

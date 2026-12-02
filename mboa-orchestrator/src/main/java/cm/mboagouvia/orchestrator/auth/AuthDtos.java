@@ -32,11 +32,36 @@ public final class AuthDtos {
             @NotBlank String motDePasse) {
     }
 
+    /**
+     * Connexion ou inscription avec Google.
+     * Pour une connexion, seul le jeton est envoyé. Pour une inscription, l'interface envoie
+     * aussi le type de compte choisi et le consentement (loi n° 2024/017).
+     * {@code consentement} est un {@link Boolean} (et non un {@code boolean}) : absent pour une simple
+     * connexion, il vaut alors {@code null}, ce qu'un type primitif refuserait.
+     */
+    public record DemandeGoogle(
+            @NotBlank String jeton,
+            TypeCompte typeCompte,
+            Langue langue,
+            Boolean consentement) {
+
+        /** Vrai seulement si l'usager a explicitement coché la case. */
+        public boolean aConsenti() {
+            return Boolean.TRUE.equals(consentement);
+        }
+    }
+
+    /**
+     * @param nom   nom de l'usager, affiché dans l'en-tête
+     * @param photo photo de profil Google (nulle pour une connexion par mot de passe)
+     */
     public record ReponseConnexion(
             String jeton,
             String role,
             String langue,
             String theme,
-            int tailleTexte) {
+            int tailleTexte,
+            String nom,
+            String photo) {
     }
 }
