@@ -4,6 +4,9 @@ import type { Textes } from '../i18n'
 import { parametresLisibles } from '../utils/outils'
 import { IconeCadenas, IconeFermer } from './Icones'
 
+/** Seul outil qui reçoit des salaires d'employés (noms remplacés par « Employé A, B… »). */
+const OUTIL_CNPS = 'calculer_cotisations_cnps'
+
 interface Props {
   t: Textes
   /** Tous les outils de la conversation, du plus récent au plus ancien. */
@@ -85,12 +88,15 @@ export default function PanneauOutils({ t, outils, selection, ouvertMobile, onFe
           })
         )}
 
-        <p className="flex gap-2 rounded-xl border border-dashed border-bord p-4 text-sm text-texte-doux">
-          <span className="mt-0.5 shrink-0">
-            <IconeCadenas />
-          </span>
-          {t.confidentialite}
-        </p>
+        {/* La pseudonymisation des employés ne concerne que le calcul CNPS : on n'en parle que s'il a eu lieu. */}
+        {outils.some((o) => o.nom === OUTIL_CNPS) && (
+          <p className="flex gap-2 rounded-xl border border-dashed border-bord p-4 text-sm text-texte-doux">
+            <span className="mt-0.5 shrink-0">
+              <IconeCadenas />
+            </span>
+            {t.confidentialite}
+          </p>
+        )}
       </aside>
     </>
   )

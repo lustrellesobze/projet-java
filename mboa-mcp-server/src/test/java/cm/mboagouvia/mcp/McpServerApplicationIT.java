@@ -13,6 +13,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import cm.mboagouvia.common.cotisation.LigneSalaire;
 import cm.mboagouvia.common.cotisation.ResultatCotisations;
 import cm.mboagouvia.mcp.service.CotisationService;
+import cm.mboagouvia.mcp.service.FicheProcedure;
+import cm.mboagouvia.mcp.service.ProcedureService;
 
 /**
  * Test d'intégration : démarre l'application complète sur une vraie base PostgreSQL
@@ -25,6 +27,9 @@ class McpServerApplicationIT {
     @Autowired
     private CotisationService cotisationService;
 
+    @Autowired
+    private ProcedureService procedureService;
+
     @Test
     void calcule_avec_le_referentiel_de_la_base() {
         ResultatCotisations resultat = cotisationService.calculer(YearMonth.of(2026, 10),
@@ -32,5 +37,18 @@ class McpServerApplicationIT {
 
         assertThat(resultat.totalSalarie()).isEqualByComparingTo("8400");
         assertThat(resultat.source()).contains("CNPS");
+    }
+
+    /** Vérifie la migration V3 et le mapping JPA des procédures sur la vraie base. */
+    @Test
+    void retrouve_le_passeport_avec_ses_pieces_et_sa_source() {
+        List<FicheProcedure> fiches = procedureService.rechercher("Quelles pièces pour un passeport ?", false);
+
+        assertThat(fiches).isNotEmpty();
+        FicheProcedure passeport = fiches.get(0);
+        assertThat(passeport.titre()).isEqualTo("Passeport biométrique");
+        assertThat(passeport.pieces()).hasSize(5);
+        assertThat(passeport.pieces().get(0).libelle()).contains("carte nationale d'identité");
+        assertThat(passeport.source()).contains("DGSN");
     }
 }
