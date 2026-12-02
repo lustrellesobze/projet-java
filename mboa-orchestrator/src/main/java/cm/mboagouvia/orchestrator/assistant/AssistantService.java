@@ -64,8 +64,18 @@ public class AssistantService {
      *                   conversation), du plus ancien au plus récent
      */
     public ReponseIa repondre(String question, Langue langue, List<MessagePrecedent> historique) {
+        return repondre(question, langue, historique, "");
+    }
+
+    /**
+     * @param contexteUsager données de l'usager utiles au calcul (par exemple les salaires de ses employés),
+     *                       déjà pseudonymisées ; vide pour un visiteur
+     */
+    public ReponseIa repondre(String question, Langue langue, List<MessagePrecedent> historique,
+            String contexteUsager) {
         Langue langueReponse = langue == null ? Langue.FR : langue;
-        String consigneLangue = "Langue de réponse : " + (langueReponse == Langue.EN ? "anglais" : "français");
+        String consigneLangue = "Langue de réponse : " + (langueReponse == Langue.EN ? "anglais" : "français")
+                + (contexteUsager == null || contexteUsager.isBlank() ? "" : "\n\n" + contexteUsager);
         trace.demarrer();
         try {
             String texte = chatClient.prompt()

@@ -15,6 +15,8 @@ interface Props {
   onSupprimer: (id: number) => void
   /** Ouvre l'écran Échéancier. */
   onEcheancier: () => void
+  /** Ouvre l'écran Mon entreprise (le message adapté s'affiche pour un compte non entreprise). */
+  onMonEntreprise: () => void
 }
 
 /** Barre de gauche : nouvelle conversation, menu, historique, état des services. */
@@ -52,9 +54,12 @@ export default function BarreLaterale(p: Props) {
           >
             {p.t.echeancier}
           </button>
-          <span className="cursor-not-allowed rounded-lg px-3 py-2 text-texte-doux" title={p.t.bientot}>
+          <button
+            onClick={p.onMonEntreprise}
+            className="rounded-lg px-3 py-2 text-left text-texte hover:bg-vert-clair hover:text-vert"
+          >
             {p.t.monEntreprise}
-          </span>
+          </button>
         </nav>
 
         <div className="flex min-h-0 flex-1 flex-col gap-2">

@@ -14,6 +14,7 @@ import cm.mboagouvia.orchestrator.assistant.AssistantDtos.MessagePrecedent;
 import cm.mboagouvia.orchestrator.assistant.AssistantDtos.ReponseAssistant;
 import cm.mboagouvia.orchestrator.conversation.Conversation;
 import cm.mboagouvia.orchestrator.conversation.ConversationService;
+import cm.mboagouvia.orchestrator.entreprise.EntrepriseService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
@@ -30,12 +31,14 @@ public class AssistantController {
     private final AssistantService assistantService;
     private final QuotaService quotaService;
     private final ConversationService conversationService;
+    private final EntrepriseService entrepriseService;
 
     public AssistantController(AssistantService assistantService, QuotaService quotaService,
-            ConversationService conversationService) {
+            ConversationService conversationService, EntrepriseService entrepriseService) {
         this.assistantService = assistantService;
         this.quotaService = quotaService;
         this.conversationService = conversationService;
+        this.entrepriseService = entrepriseService;
     }
 
     @PostMapping("/questions")
@@ -54,8 +57,11 @@ public class AssistantController {
         // Conversation existante : on la retrouve (et on vérifie qu'elle est bien à cet usager)
         Conversation conversation = demande.conversationId() == null ? null
                 : conversationService.obtenirOuCreer(utilisateurId, demande.conversationId(), demande.question());
+        // Compte entreprise : les salaires de ses employés (sans les noms) permettent « mes employés ».
+        String contexte = "REPRESENTANT".equals(jeton.getClaimAsString("role"))
+                ? entrepriseService.contexteSalairesPseudonymises(utilisateurId) : "";
         AssistantService.ReponseIa reponse = assistantService.repondre(demande.question(), demande.langue(),
-                conversation == null ? List.of() : historiqueEnregistre(conversation));
+                conversation == null ? List.of() : historiqueEnregistre(conversation), contexte);
         // Nouvelle conversation : créée seulement une fois la réponse obtenue, pour ne pas laisser de conversation vide
         if (conversation == null) {
             conversation = conversationService.obtenirOuCreer(utilisateurId, null, demande.question());
