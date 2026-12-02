@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { historiquePourIa, remonterEnTete, type ElementFil } from './conversations'
+import { historiquePourIa, questionAvant, remonterEnTete, type ElementFil } from './conversations'
 
 const a = { id: 1, titre: 'Passeport', dateMaj: '2026-11-10T10:00:00' }
 const b = { id: 2, titre: 'CNPS octobre', dateMaj: '2026-11-11T10:00:00' }
@@ -35,5 +35,20 @@ describe('historiquePourIa', () => {
     expect(historique).toHaveLength(10)
     expect(historique[0].contenu).toBe('q5')
     expect(historique[9].contenu).toBe('q14')
+  })
+})
+
+describe('questionAvant', () => {
+  it('retrouve la question posée juste avant la réponse', () => {
+    const fil: ElementFil[] = [
+      { type: 'usager', texte: 'Première' },
+      { type: 'assistant', texte: 'R1', outils: [] },
+      { type: 'usager', texte: 'Seconde' },
+      { type: 'erreur', texte: 'Erreur 502' },
+      { type: 'assistant', texte: 'R2', outils: [] },
+    ]
+    expect(questionAvant(fil, 1)).toBe('Première')
+    expect(questionAvant(fil, 4)).toBe('Seconde')
+    expect(questionAvant(fil, 0)).toBeNull()
   })
 })

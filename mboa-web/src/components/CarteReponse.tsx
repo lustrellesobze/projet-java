@@ -1,11 +1,16 @@
+import { useRef } from 'react'
 import type { OutilExecute } from '../api/client'
-import type { Textes } from '../i18n'
+import type { Langue, Textes } from '../i18n'
+import { construireDocument, imprimer, nomFichier } from '../utils/exportPdf'
 import { premierOutilReussi } from '../utils/outils'
 import { IconeCle, IconeCoche, IconePouceBas, IconePouceHaut, IconeTelecharger } from './Icones'
 import TexteMarkdown from './TexteMarkdown'
 
 interface Props {
   t: Textes
+  langue: Langue
+  /** Question de l'usager à laquelle répond cette carte (reprise dans le PDF). */
+  question: string | null
   texte: string
   /** null pour une réponse relue depuis l'historique (outils non conservés). */
   outils: OutilExecute[] | null
@@ -14,12 +19,31 @@ interface Props {
 }
 
 /** Réponse de l'assistant : texte, badge de vérification, outils utilisés, actions. */
-export default function CarteReponse({ t, texte, outils, onVoirOutils }: Props) {
+export default function CarteReponse({ t, langue, question, texte, outils, onVoirOutils }: Props) {
   const verifie = outils ? premierOutilReussi(outils) : null
+  const zoneTexte = useRef<HTMLDivElement>(null)
+
+  /** Fonctionne aussi pour une réponse relue depuis l'historique : seuls les outils sont alors absents. */
+  function exporter() {
+    const date = new Date()
+    const html = construireDocument(
+      {
+        question,
+        reponseHtml: zoneTexte.current?.innerHTML ?? '',
+        outils: outils ?? [],
+        date,
+        anglais: langue === 'EN',
+      },
+      { ...t.exportPdf, lignes: t.lignes },
+    )
+    imprimer(html, nomFichier(date))
+  }
 
   return (
     <article className="max-w-3xl self-start rounded-2xl border border-bord bg-surface p-5 shadow-sm">
-      <TexteMarkdown texte={texte} />
+      <div ref={zoneTexte}>
+        <TexteMarkdown texte={texte} />
+      </div>
 
       {outils !== null && (
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
@@ -44,15 +68,15 @@ export default function CarteReponse({ t, texte, outils, onVoirOutils }: Props) 
         </button>
       )}
 
-      {outils !== null && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-bord pt-4">
-          <button
-            disabled
-            title={t.bientot}
-            className="inline-flex cursor-not-allowed items-center gap-2 rounded-lg bg-vert px-4 py-2 text-sm font-semibold text-white opacity-60"
-          >
-            <IconeTelecharger /> {t.exporterPdf}
-          </button>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-bord pt-4">
+        <button
+          onClick={exporter}
+          title={t.exportPdf.aide}
+          className="inline-flex items-center gap-2 rounded-lg bg-vert px-4 py-2 text-sm font-semibold text-white hover:bg-vert-fonce"
+        >
+          <IconeTelecharger /> {t.exporterPdf}
+        </button>
+        {outils !== null && (
           <div className="flex items-center gap-2 text-sm text-texte-doux">
             {t.aide}
             <button disabled title={t.bientot} className="cursor-not-allowed rounded-lg border border-bord p-2 opacity-60">
@@ -62,8 +86,8 @@ export default function CarteReponse({ t, texte, outils, onVoirOutils }: Props) 
               <IconePouceBas />
             </button>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </article>
   )
 }
