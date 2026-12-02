@@ -1,11 +1,21 @@
 import { useEffect, useState } from 'react'
-import { deconnecter, estConnecte, lireStatut, roleConnecte, type Role, type Statut } from './api/client'
+import {
+  deconnecter,
+  estConnecte,
+  lireProfil,
+  lireStatut,
+  roleConnecte,
+  type Profil,
+  type Role,
+  type Statut,
+} from './api/client'
 import EnTete from './components/EnTete'
 import { textesPour, type Langue } from './i18n'
 import Assistant from './pages/Assistant'
 import Connexion from './pages/Connexion'
+import Inscription from './pages/Inscription'
 
-type Page = 'assistant' | 'connexion'
+type Page = 'assistant' | 'connexion' | 'inscription'
 
 // Préférences gardées dans le navigateur ; protégé si le stockage est indisponible.
 function lirePreference(cle: string): string | null {
@@ -28,6 +38,7 @@ export default function App() {
   const [langue, setLangue] = useState<Langue>(lirePreference('mboa-langue') === 'EN' ? 'EN' : 'FR')
   const [sombre, setSombre] = useState(lirePreference('mboa-theme') === 'sombre')
   const [role, setRole] = useState<Role | null>(estConnecte() ? roleConnecte() : null)
+  const [profil, setProfil] = useState<Profil | null>(estConnecte() ? lireProfil() : null)
   const [statut, setStatut] = useState<Statut | null | 'chargement'>('chargement')
   const [menuOuvert, setMenuOuvert] = useState(false)
   const t = textesPour(langue)
@@ -53,6 +64,15 @@ export default function App() {
     return () => clearInterval(minuteur)
   }, [])
 
+  const googleClientId = statut && statut !== 'chargement' ? (statut.googleClientId ?? null) : null
+
+  // Après une connexion ou une inscription réussie, on revient à l'assistant.
+  function entrer(r: Role) {
+    setRole(r)
+    setProfil(lireProfil())
+    setPage('assistant')
+  }
+
   return (
     <div className="flex h-full flex-col">
       <EnTete
@@ -63,15 +83,17 @@ export default function App() {
         onTheme={() => setSombre((s) => !s)}
         statut={statut}
         role={role}
+        profil={profil}
         onConnexion={() => setPage('connexion')}
         onDeconnexion={() => {
           deconnecter()
           setRole(null)
+          setProfil(null)
           setPage('assistant')
         }}
         onMenu={() => setMenuOuvert(true)}
       />
-      {page === 'assistant' ? (
+      {page === 'assistant' && (
         <Assistant
           t={t}
           langue={langue}
@@ -80,13 +102,25 @@ export default function App() {
           menuOuvert={menuOuvert}
           onFermerMenu={() => setMenuOuvert(false)}
         />
-      ) : (
+      )}
+      {page === 'connexion' && (
         <Connexion
           t={t}
-          onConnecte={(r) => {
-            setRole(r)
-            setPage('assistant')
-          }}
+          langue={langue}
+          sombre={sombre}
+          googleClientId={googleClientId}
+          onConnecte={entrer}
+          onAllerInscription={() => setPage('inscription')}
+        />
+      )}
+      {page === 'inscription' && (
+        <Inscription
+          t={t}
+          langue={langue}
+          sombre={sombre}
+          googleClientId={googleClientId}
+          onInscrit={entrer}
+          onAllerConnexion={() => setPage('connexion')}
         />
       )}
     </div>

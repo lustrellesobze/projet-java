@@ -61,3 +61,13 @@ body {
   background-color: var(--fond);
   color: var(--texte);
 }
+
+/* Remplissage automatique du navigateur : on garde les couleurs du thème (sinon fond bleu clair). */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--texte);
+  -webkit-box-shadow: 0 0 0 1000px var(--surface) inset;
+  caret-color: var(--texte);
+  transition: background-color 9999s ease-in-out 0s;
+}
