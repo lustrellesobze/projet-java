@@ -96,7 +96,7 @@ export function deconnecter(): void {
   sessionStorage.removeItem('mboa-profil')
 }
 
-async function appeler<T>(methode: 'GET' | 'POST' | 'DELETE', chemin: string, corps?: unknown): Promise<T> {
+async function appeler<T>(methode: 'GET' | 'POST' | 'PATCH' | 'DELETE', chemin: string, corps?: unknown): Promise<T> {
   const entetes: Record<string, string> = {}
   if (corps !== undefined) entetes['Content-Type'] = 'application/json'
   if (jeton) entetes.Authorization = `Bearer ${jeton}`
@@ -121,7 +121,29 @@ function ouvrirSession(resultat: ReponseConnexion): ReponseConnexion {
   sessionStorage.setItem('mboa-jeton', resultat.jeton)
   sessionStorage.setItem('mboa-role', resultat.role)
   sessionStorage.setItem('mboa-profil', JSON.stringify({ nom: resultat.nom, photo: resultat.photo }))
+  derniereConnexion = { langue: resultat.langue, theme: resultat.theme, tailleTexte: resultat.tailleTexte }
   return resultat
+}
+
+/** Préférences du compte reçues à la dernière connexion, à appliquer une seule fois. */
+let derniereConnexion: Preferences | null = null
+
+export function prendrePreferencesDuCompte(): Preferences | null {
+  const preferences = derniereConnexion
+  derniereConnexion = null
+  return preferences
+}
+
+/** Préférences d'affichage enregistrées dans le compte (CU-15). */
+export interface Preferences {
+  langue: Langue
+  theme: 'CLAIR' | 'SOMBRE'
+  tailleTexte: number
+}
+
+/** Envoie au serveur la ou les préférences modifiées ; les autres restent inchangées. */
+export function enregistrerPreferences(modifiees: Partial<Preferences>): Promise<Preferences> {
+  return appeler<Preferences>('PATCH', '/api/compte/preferences', modifiees)
 }
 
 export async function connecter(email: string, motDePasse: string): Promise<ReponseConnexion> {

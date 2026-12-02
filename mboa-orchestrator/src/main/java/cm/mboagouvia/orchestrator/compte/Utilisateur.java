@@ -92,6 +92,29 @@ public abstract class Utilisateur {
         verrouilleJusqua = null;
     }
 
+    /** Tailles de texte proposées (en %), pour l'accessibilité (CU-15). */
+    public static final java.util.List<Integer> TAILLES_TEXTE = java.util.List.of(100, 112, 125);
+
+    /**
+     * CU-15 : met à jour les préférences d'affichage. Une valeur nulle laisse la préférence inchangée.
+     *
+     * @throws IllegalArgumentException si la taille de texte n'est pas l'une des valeurs proposées
+     */
+    public void modifierPreferences(Langue nouvelleLangue, Theme nouveauTheme, Integer nouvelleTaille) {
+        if (nouvelleTaille != null && !TAILLES_TEXTE.contains(nouvelleTaille)) {
+            throw new IllegalArgumentException("Taille de texte non proposée : " + nouvelleTaille);
+        }
+        if (nouvelleLangue != null) {
+            langue = nouvelleLangue;
+        }
+        if (nouveauTheme != null) {
+            theme = nouveauTheme;
+        }
+        if (nouvelleTaille != null) {
+            tailleTexte = nouvelleTaille;
+        }
+    }
+
     public Long getId() {
         return id;
     }

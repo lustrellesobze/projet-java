@@ -5,12 +5,16 @@ import {
   lireProfil,
   lireStatut,
   roleConnecte,
+  enregistrerPreferences,
+  prendrePreferencesDuCompte,
+  type Preferences,
   type Profil,
   type Role,
   type Statut,
 } from './api/client'
 import EnTete from './components/EnTete'
 import { textesPour, type Langue } from './i18n'
+import { tailleSuivante, tailleValide } from './utils/taille'
 import Assistant from './pages/Assistant'
 import Connexion from './pages/Connexion'
 import Inscription from './pages/Inscription'
@@ -37,6 +41,7 @@ export default function App() {
   const [page, setPage] = useState<Page>('assistant')
   const [langue, setLangue] = useState<Langue>(lirePreference('mboa-langue') === 'EN' ? 'EN' : 'FR')
   const [sombre, setSombre] = useState(lirePreference('mboa-theme') === 'sombre')
+  const [tailleTexte, setTailleTexte] = useState(tailleValide(lirePreference('mboa-taille')))
   const [role, setRole] = useState<Role | null>(estConnecte() ? roleConnecte() : null)
   const [profil, setProfil] = useState<Profil | null>(estConnecte() ? lireProfil() : null)
   const [statut, setStatut] = useState<Statut | null | 'chargement'>('chargement')
@@ -53,6 +58,34 @@ export default function App() {
     ecrirePreference('mboa-langue', langue)
   }, [langue])
 
+  // Toute l'interface est en « rem » : changer la taille de base agrandit tout le texte (accessibilité).
+  useEffect(() => {
+    document.documentElement.style.fontSize = `${tailleTexte}%`
+    ecrirePreference('mboa-taille', String(tailleTexte))
+  }, [tailleTexte])
+
+  /** CU-15 : pour un usager connecté, chaque préférence modifiée est aussi enregistrée dans son compte. */
+  function memoriser(modifiee: Partial<Preferences>) {
+    if (role) enregistrerPreferences(modifiee).catch(() => undefined)
+  }
+
+  function changerLangue(l: Langue) {
+    setLangue(l)
+    memoriser({ langue: l })
+  }
+
+  function changerTheme() {
+    const nouveau = !sombre
+    setSombre(nouveau)
+    memoriser({ theme: nouveau ? 'SOMBRE' : 'CLAIR' })
+  }
+
+  function changerTaille() {
+    const nouvelle = tailleSuivante(tailleTexte)
+    setTailleTexte(nouvelle)
+    memoriser({ tailleTexte: nouvelle })
+  }
+
   // État du serveur MCP, vérifié au démarrage puis toutes les 30 secondes.
   useEffect(() => {
     const verifier = () =>
@@ -67,9 +100,16 @@ export default function App() {
   const googleClientId = statut && statut !== 'chargement' ? (statut.googleClientId ?? null) : null
 
   // Après une connexion ou une inscription réussie, on revient à l'assistant.
+  // Les préférences du compte s'appliquent : l'usager retrouve son affichage sur tous ses appareils.
   function entrer(r: Role) {
     setRole(r)
     setProfil(lireProfil())
+    const preferences = prendrePreferencesDuCompte()
+    if (preferences) {
+      setLangue(preferences.langue)
+      setSombre(preferences.theme === 'SOMBRE')
+      setTailleTexte(tailleValide(preferences.tailleTexte))
+    }
     setPage('assistant')
   }
 
@@ -78,9 +118,11 @@ export default function App() {
       <EnTete
         t={t}
         langue={langue}
-        onLangue={setLangue}
+        onLangue={changerLangue}
         sombre={sombre}
-        onTheme={() => setSombre((s) => !s)}
+        onTheme={changerTheme}
+        tailleTexte={tailleTexte}
+        onTailleTexte={changerTaille}
         statut={statut}
         role={role}
         profil={profil}

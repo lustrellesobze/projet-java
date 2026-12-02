@@ -8,6 +8,9 @@ interface Props {
   onLangue: (langue: Langue) => void
   sombre: boolean
   onTheme: () => void
+  /** Taille du texte en % (100, 112 ou 125), pour l'accessibilité. */
+  tailleTexte: number
+  onTailleTexte: () => void
   statut: Statut | null | 'chargement'
   role: Role | null
   /** Nom et photo (Google) de l'usager connecté. */
@@ -62,6 +65,16 @@ export default function EnTete(p: Props) {
             </button>
           ))}
         </div>
+
+        <button
+          onClick={p.onTailleTexte}
+          className="hidden rounded-lg border border-bord bg-surface px-2 py-1.5 text-texte-doux hover:text-texte sm:block"
+          aria-label={p.t.tailleTexte(p.tailleTexte)}
+          title={p.t.tailleTexte(p.tailleTexte)}
+        >
+          <span className="text-xs font-semibold">A</span>
+          <span className="text-base font-semibold">A</span>
+        </button>
 
         <button
           onClick={p.onTheme}
