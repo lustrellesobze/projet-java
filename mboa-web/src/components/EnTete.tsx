@@ -18,6 +18,10 @@ interface Props {
   onConnexion: () => void
   onDeconnexion: () => void
   onMenu: () => void
+  /** Clic sur le logo : retour à la page d'accueil (ou à l'assistant pour un usager connecté). */
+  onAccueil: () => void
+  /** Le bouton menu (mobile) n'a de sens que sur l'écran de l'assistant, qui a une barre latérale. */
+  afficherMenu: boolean
 }
 
 /** En-tête de la maquette : logo, état du serveur MCP, FR / EN, thème, compte. */
@@ -29,6 +33,7 @@ export default function EnTete(p: Props) {
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b border-bord bg-surface px-4 md:px-6">
       <div className="flex items-center gap-2 md:gap-3">
+        {p.afficherMenu && (
         <button
           onClick={p.onMenu}
           className="rounded-lg p-2 text-texte-doux hover:bg-fond md:hidden"
@@ -36,11 +41,14 @@ export default function EnTete(p: Props) {
         >
           <IconeMenu />
         </button>
-        <span className="relative grid h-9 w-9 place-items-center rounded-lg bg-vert text-white">
-          <IconeBulle taille={18} />
-          <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-or" />
-        </span>
-        <span className="hidden whitespace-nowrap text-lg font-semibold min-[440px]:inline">Mboa Gouvia</span>
+        )}
+        <button onClick={p.onAccueil} className="flex items-center gap-2 md:gap-3" aria-label="Mboa Gouvia">
+          <span className="relative grid h-9 w-9 place-items-center rounded-lg bg-vert text-white">
+            <IconeBulle taille={18} />
+            <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-or" />
+          </span>
+          <span className="hidden whitespace-nowrap text-lg font-semibold min-[440px]:inline">Mboa Gouvia</span>
+        </button>
       </div>
 
       <div className="flex items-center gap-2 md:gap-3">

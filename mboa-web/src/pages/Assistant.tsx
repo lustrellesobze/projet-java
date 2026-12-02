@@ -36,6 +36,9 @@ interface Props {
   menuOuvert: boolean
   onFermerMenu: () => void
   onEcheancier: () => void
+  /** Question posée depuis la page d'accueil : envoyée dès l'ouverture, dans une nouvelle conversation. */
+  questionInitiale?: string | null
+  onQuestionInitialeEnvoyee?: () => void
 }
 
 /**
@@ -43,7 +46,17 @@ interface Props {
  * Chaque nouvelle question s'ajoute sous les précédentes : seul « + Nouvelle conversation » vide l'écran.
  * Le fil est gardé pendant la session du navigateur : actualiser la page ne l'efface pas.
  */
-export default function Assistant({ t, langue, connecte, statut, menuOuvert, onFermerMenu, onEcheancier }: Props) {
+export default function Assistant({
+  t,
+  langue,
+  connecte,
+  statut,
+  menuOuvert,
+  onFermerMenu,
+  onEcheancier,
+  questionInitiale,
+  onQuestionInitialeEnvoyee,
+}: Props) {
   const [filInitial] = useState(lireFil)
   const [conversations, setConversations] = useState<ResumeConversation[]>([])
   const [conversationId, setConversationId] = useState<number | null>(filInitial.conversationId)
@@ -82,6 +95,20 @@ export default function Assistant({ t, langue, connecte, statut, menuOuvert, onF
   useEffect(() => {
     sauverFil(conversationId, elements)
   }, [conversationId, elements])
+
+  // Question venue de la page d'accueil : nouvelle conversation, puis envoi immédiat (une seule fois).
+  const questionDejaEnvoyee = useRef(false)
+  useEffect(() => {
+    if (!questionInitiale || questionDejaEnvoyee.current) return
+    questionDejaEnvoyee.current = true
+    setConversationId(null)
+    setElements([])
+    setOutils([])
+    effacerFil()
+    onQuestionInitialeEnvoyee?.()
+    void envoyer(questionInitiale)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- à faire une seule fois, à l'ouverture
+  }, [questionInitiale])
 
   function nouvelleConversation() {
     setConversationId(null)

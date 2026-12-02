@@ -43,6 +43,45 @@ const textes = {
     modeSombre: 'Mode sombre',
     modeClair: 'Mode clair',
     menu: 'Menu',
+    landing: {
+      badge: 'Services publics du Cameroun, en français et en anglais',
+      titre: 'Parlez à l’administration comme à une personne.',
+      sousTitre:
+        'Posez votre question sur une démarche, la TVA ou les cotisations CNPS. Mboa Gouvia comprend votre demande, exécute le bon calcul et vous montre la source officielle.',
+      votreQuestion: 'Votre question',
+      exempleQuestion: 'Ex. Quelles pièces pour un passeport ?',
+      demander: 'Demander',
+      suggestions: [
+        'Calcule les cotisations CNPS pour 150 000 FCFA en janvier 2026',
+        'How do I get a passport?',
+        'Quelles sont mes prochaines échéances fiscales ?',
+      ],
+      exemple: 'Exemple de réponse',
+      exempleDemande: 'Calcule ma TVA : 1 000 000 FCFA de ventes hors taxes et 50 000 FCFA de TVA sur mes achats.',
+      exempleReponse: 'Voici votre TVA, calculée avec les taux en vigueur.',
+      tvaCollectee: 'TVA collectée (19,25 %)',
+      tvaDeductible: 'TVA déductible',
+      tvaAPayer: 'TVA à payer',
+      outilExecute: 'Outil exécuté',
+      sourceExemple: 'Source : DGI, fiche TVA',
+      principeTitre: 'L’IA comprend, notre code calcule et vérifie',
+      principeTexte:
+        'Contrairement à un assistant généraliste, Mboa Gouvia ne répond jamais de mémoire. Chaque chiffre vient d’un calcul réel, à partir de taux officiels datés.',
+      etapes: [
+        { titre: 'Vous posez votre question', texte: 'En français ou en anglais, avec vos mots. Pas de formulaire à chercher.' },
+        { titre: 'L’IA choisit le bon outil', texte: 'Elle identifie votre besoin et demande une précision si quelque chose manque.' },
+        {
+          titre: 'Le calcul est fait et sourcé',
+          texte: 'Notre serveur Java applique les taux en vigueur et affiche l’outil utilisé et la source officielle.',
+        },
+      ],
+      domainesTitre: 'Trois domaines couverts',
+      domaines: [
+        { titre: 'Identité et justice', texte: 'Passeport, CNI, casier judiciaire : pièces, coût, délai et lieu.' },
+        { titre: 'Fiscalité des entreprises', texte: 'TVA du mois, brouillon de déclaration et échéancier fiscal.' },
+        { titre: 'Protection sociale', texte: 'Cotisations CNPS, part employeur et part salarié, pour toute votre équipe.' },
+      ],
+    },
     accueilTitre: 'Comment puis-je vous aider ?',
     accueilSousTitre: 'Une démarche, la TVA, les cotisations CNPS : posez votre question avec vos mots.',
     suggestions: [
@@ -163,6 +202,45 @@ const textes = {
     modeSombre: 'Dark mode',
     modeClair: 'Light mode',
     menu: 'Menu',
+    landing: {
+      badge: 'Public services in Cameroon, in English and French',
+      titre: 'Talk to the administration like you talk to a person.',
+      sousTitre:
+        'Ask about a procedure, VAT or CNPS contributions. Mboa Gouvia understands your request, runs the right calculation and shows you the official source.',
+      votreQuestion: 'Your question',
+      exempleQuestion: 'E.g. What documents do I need for a passport?',
+      demander: 'Ask',
+      suggestions: [
+        'Calculate CNPS contributions for 150,000 FCFA in January 2026',
+        'How do I get a passport?',
+        'What are my next tax deadlines?',
+      ],
+      exemple: 'Sample answer',
+      exempleDemande: 'Calculate my VAT: 1,000,000 FCFA of sales excluding tax and 50,000 FCFA of VAT on purchases.',
+      exempleReponse: 'Here is your VAT, calculated with the rates in force.',
+      tvaCollectee: 'VAT collected (19.25%)',
+      tvaDeductible: 'Deductible VAT',
+      tvaAPayer: 'VAT to pay',
+      outilExecute: 'Tool executed',
+      sourceExemple: 'Source: DGI, VAT sheet',
+      principeTitre: 'The AI understands, our code calculates and checks',
+      principeTexte:
+        'Unlike a general assistant, Mboa Gouvia never answers from memory. Every figure comes from a real calculation, based on dated official rates.',
+      etapes: [
+        { titre: 'You ask your question', texte: 'In English or French, in your own words. No form to look for.' },
+        { titre: 'The AI picks the right tool', texte: 'It identifies your need and asks for details if something is missing.' },
+        {
+          titre: 'The calculation is done and sourced',
+          texte: 'Our Java server applies the rates in force and shows the tool used and the official source.',
+        },
+      ],
+      domainesTitre: 'Three areas covered',
+      domaines: [
+        { titre: 'Identity and justice', texte: 'Passport, ID card, criminal record: documents, cost, time and place.' },
+        { titre: 'Business taxes', texte: 'Monthly VAT, draft return and tax calendar.' },
+        { titre: 'Social security', texte: 'CNPS contributions, employer and employee shares, for your whole team.' },
+      ],
+    },
     accueilTitre: 'How can I help you?',
     accueilSousTitre: 'A procedure, VAT, CNPS contributions: ask your question in your own words.',
     suggestions: [
