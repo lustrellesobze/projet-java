@@ -18,6 +18,7 @@ import {
   effacerFil,
   historiquePourIa,
   lireFil,
+  questionAvant,
   remonterEnTete,
   sauverFil,
   type ElementFil,
@@ -219,7 +220,15 @@ export default function Assistant({
                     {el.texte}
                   </p>
                 ) : el.type === 'assistant' ? (
-                  <CarteReponse key={i} t={t} texte={el.texte} outils={el.outils} onVoirOutils={voirOutils} />
+                  <CarteReponse
+                    key={i}
+                    t={t}
+                    langue={langue}
+                    question={questionAvant(elements, i)}
+                    texte={el.texte}
+                    outils={el.outils}
+                    onVoirOutils={voirOutils}
+                  />
                 ) : (
                   <p key={i} className="self-start rounded-xl bg-rouge-clair px-4 py-3 text-sm text-rouge-texte">
                     {el.texte}

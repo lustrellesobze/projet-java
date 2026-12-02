@@ -66,3 +66,13 @@ export function effacerFil(): void {
     // Rien à faire.
   }
 }
+
+/** La question de l'usager juste avant la réponse d'indice « indice » (pour l'export PDF). */
+export function questionAvant(elements: ElementFil[], indice: number): string | null {
+  for (let i = indice - 1; i >= 0; i--) {
+    const el = elements[i]
+    if (el.type === 'usager') return el.texte
+    if (el.type === 'assistant') return null
+  }
+  return null
+}
