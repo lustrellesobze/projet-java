@@ -13,6 +13,8 @@ interface Props {
   onNouvelle: () => void
   onOuvrir: (id: number) => void
   onSupprimer: (id: number) => void
+  /** Ouvre l'écran Échéancier. */
+  onEcheancier: () => void
 }
 
 /** Barre de gauche : nouvelle conversation, menu, historique, état des services. */
@@ -44,9 +46,12 @@ export default function BarreLaterale(p: Props) {
 
         <nav className="flex flex-col gap-1 text-[15px]">
           <span className="rounded-lg bg-vert-clair px-3 py-2 font-semibold text-vert">{p.t.assistant}</span>
-          <span className="cursor-not-allowed rounded-lg px-3 py-2 text-texte-doux" title={p.t.bientot}>
+          <button
+            onClick={p.onEcheancier}
+            className="rounded-lg px-3 py-2 text-left text-texte hover:bg-vert-clair hover:text-vert"
+          >
             {p.t.echeancier}
-          </span>
+          </button>
           <span className="cursor-not-allowed rounded-lg px-3 py-2 text-texte-doux" title={p.t.bientot}>
             {p.t.monEntreprise}
           </span>

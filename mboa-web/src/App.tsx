@@ -17,9 +17,10 @@ import { textesPour, type Langue } from './i18n'
 import { tailleSuivante, tailleValide } from './utils/taille'
 import Assistant from './pages/Assistant'
 import Connexion from './pages/Connexion'
+import Echeancier from './pages/Echeancier'
 import Inscription from './pages/Inscription'
 
-type Page = 'assistant' | 'connexion' | 'inscription'
+type Page = 'assistant' | 'connexion' | 'inscription' | 'echeancier'
 
 // Préférences gardées dans le navigateur ; protégé si le stockage est indisponible.
 function lirePreference(cle: string): string | null {
@@ -143,8 +144,10 @@ export default function App() {
           statut={statut}
           menuOuvert={menuOuvert}
           onFermerMenu={() => setMenuOuvert(false)}
+          onEcheancier={() => setPage('echeancier')}
         />
       )}
+      {page === 'echeancier' && <Echeancier t={t} langue={langue} onRetour={() => setPage('assistant')} />}
       {page === 'connexion' && (
         <Connexion
           t={t}
