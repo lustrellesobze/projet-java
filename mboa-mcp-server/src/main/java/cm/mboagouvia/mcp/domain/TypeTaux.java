@@ -4,6 +4,8 @@ package cm.mboagouvia.mcp.domain;
 public enum TypeTaux {
 
     TVA(false, false),
+    /** Centimes additionnels communaux : pourcentage appliqué au montant de la TVA (et non au prix HT). */
+    TVA_CENTIMES_ADDITIONNELS(false, false),
     CNPS_PENSION_EMPLOYEUR(true, false),
     CNPS_PENSION_SALARIE(true, true),
     CNPS_ALLOCATIONS_FAMILIALES(true, false),

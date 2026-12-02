@@ -15,6 +15,8 @@ import cm.mboagouvia.common.cotisation.ResultatCotisations;
 import cm.mboagouvia.mcp.service.CotisationService;
 import cm.mboagouvia.mcp.service.FicheProcedure;
 import cm.mboagouvia.mcp.service.ProcedureService;
+import cm.mboagouvia.mcp.service.ResultatTva;
+import cm.mboagouvia.mcp.service.TvaService;
 
 /**
  * Test d'intégration : démarre l'application complète sur une vraie base PostgreSQL
@@ -29,6 +31,9 @@ class McpServerApplicationIT {
 
     @Autowired
     private ProcedureService procedureService;
+
+    @Autowired
+    private TvaService tvaService;
 
     @Test
     void calcule_avec_le_referentiel_de_la_base() {
@@ -50,5 +55,14 @@ class McpServerApplicationIT {
         assertThat(passeport.pieces()).hasSize(5);
         assertThat(passeport.pieces().get(0).libelle()).contains("carte nationale d'identité");
         assertThat(passeport.source()).contains("DGSN");
+    }
+
+    /** Vérifie la migration V4 : taux de 17,5 % et centimes additionnels de 10 %, soit 19,25 %. */
+    @Test
+    void calcule_la_tva_avec_les_taux_de_la_dgi() {
+        ResultatTva resultat = tvaService.calculer(YearMonth.of(2026, 10), new BigDecimal("1000000"), null);
+
+        assertThat(resultat.tvaCollectee()).isEqualByComparingTo("192500");
+        assertThat(resultat.source()).contains("DGI");
     }
 }
